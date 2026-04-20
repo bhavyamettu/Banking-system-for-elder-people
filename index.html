@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>EasyBank+</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #e6f2ff;
+    text-align: center;
+    font-size: 24px;
+    margin: 0;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+}
+
+/* 3 DOT MENU */
+.menu-container {
+    position: relative;
+}
+
+.menu-btn {
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* DROPDOWN */
+.dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 40px;
+    background: white;
+    color: black;
+    border-radius: 10px;
+    width: 180px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+}
+
+.dropdown button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: white;
+    font-size: 18px;
+    text-align: left;
+}
+
+.dropdown button:hover {
+    background: #f0f0f0;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 10px;
+}
+
+button.main-btn {
+    padding: 20px;
+    font-size: 22px;
+    border-radius: 15px;
+    border: none;
+    background: #007BFF;
+    color: white;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 10px;
+}
+
+/* PAGES */
+.page { display: none; }
+.active { display: block; }
+
+/* HOME BUTTON */
+.home-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #007BFF;
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+<h1 id="title"></h1>
+
+<div class="menu-container">
+<div class="menu-btn" onclick="toggleMenu()">⋮</div>
+
+<div id="dropdown" class="dropdown">
+<button onclick="showLogin()">👤 Login Details</button>
+<button onclick="showSettings()">⚙️ Settings</button>
+<button onclick="logout()">🚪 Logout</button>
+</div>
+
+</div>
+</div>
+
+<select onchange="changeLang(this.value)">
+<option value="en">English</option>
+<option value="te">తెలుగు</option>
+<option value="hi">हिन्दी</option>
+</select>
+
+<!-- HOME -->
+<div id="homePage" class="page active">
+<div class="grid">
+
+<button class="main-btn" onclick="showPage('paymentPage')">💳 <br><span id="pay"></span></button>
+<button class="main-btn" onclick="voiceAI()">🎤 <br><span id="voice"></span></button>
+<button class="main-btn" onclick="showPage('callPage')">📞 <br><span id="call"></span></button>
+<button class="main-btn" onclick="sos()">🆘 <br><span id="sos"></span></button>
+<button class="main-btn" onclick="youtube()">▶️ <br><span id="yt"></span></button>
+<button class="main-btn" onclick="showPage('doctorPage')">👨‍⚕️ <br><span id="doc"></span></button>
+
+</div>
+</div>
+
+<!-- PAYMENT -->
+<div id="paymentPage" class="page">
+<div class="card">
+<h2 id="payTitle"></h2>
+<button onclick="showPage('sendPage')" id="sendBtn"></button>
+<button onclick="showPage('balancePage')" id="balBtn"></button>
+</div>
+</div>
+
+<!-- SEND -->
+<div id="sendPage" class="page">
+<div class="card">
+<h2 id="choose"></h2>
+<button onclick="pay('Son')">👦 Son</button>
+<button onclick="pay('Daughter')">👧 Daughter</button>
+</div>
+</div>
+
+<!-- BALANCE -->
+<div id="balancePage" class="page">
+<div class="card">
+<h2 onclick="checkBalance()" id="checkBal"></h2>
+</div>
+</div>
+
+<!-- CALL -->
+<div id="callPage" class="page">
+<div class="card">
+<h2 id="calling"></h2>
+</div>
+</div>
+
+<!-- DOCTOR -->
+<div id="doctorPage" class="page">
+<div class="card">
+<h2 id="doctorText"></h2>
+</div>
+</div>
+
+<!-- EXTRA -->
+<div id="extraPage" class="page">
+<div id="extraContent"></div>
+</div>
+
+<!-- HOME BUTTON -->
+<div class="home-btn" onclick="showPage('homePage')">🏠</div>
+
+<script>
+
+// LANGUAGE
+let lang="en";
+
+const text={
+en:{title:"Easy Banking 👩🏻‍🦳",payment:"Payment",send:"Send Money",balance:"Check Balance",
+choose:"Choose Contact",success:"Payment Successful",calling:"Calling...",
+doctor:"Calling Doctor",voice:"Voice AI",call:"Call",sos:"SOS",yt:"YouTube",pin:"Enter PIN"},
+te:{title:"సులభ బ్యాంకింగ్ 👩🏻‍🦳",payment:"చెల్లింపు",send:"డబ్బు పంపు",balance:"బ్యాలెన్స్",
+choose:"వ్యక్తిని ఎంచుకోండి",success:"చెల్లింపు పూర్తయింది",calling:"కాల్ చేస్తున్నాము",
+doctor:"డాక్టర్ కాల్",voice:"వాయిస్",call:"కాల్",sos:"సహాయం",yt:"యూట్యూబ్",pin:"PIN నమోదు చేయండి"},
+hi:{title:"आसान बैंकिंग 👩🏻‍🦳",payment:"भुगतान",send:"पैसे भेजें",balance:"बैलेंस",
+choose:"व्यक्ति चुनें",success:"भुगतान सफल",calling:"कॉल किया जा रहा है",
+doctor:"डॉक्टर कॉल",voice:"वॉइस",call:"कॉल",sos:"आपातकाल",yt:"यूट्यूब",pin:"PIN दर्ज करें"}
+};
+
+function changeLang(l){lang=l;updateUI();}
+
+function updateUI(){
+document.getElementById("title").innerText=text[lang].title;
+document.getElementById("pay").innerText=text[lang].payment;
+document.getElementById("voice").innerText=text[lang].voice;
+document.getElementById("call").innerText=text[lang].call;
+document.getElementById("sos").innerText=text[lang].sos;
+document.getElementById("yt").innerText=text[lang].yt;
+document.getElementById("doc").innerText=text[lang].doctor;
+
+document.getElementById("payTitle").innerText=text[lang].payment;
+document.getElementById("sendBtn").innerText=text[lang].send;
+document.getElementById("balBtn").innerText=text[lang].balance;
+document.getElementById("choose").innerText=text[lang].choose;
+document.getElementById("checkBal").innerText=text[lang].balance;
+document.getElementById("calling").innerText=text[lang].calling;
+document.getElementById("doctorText").innerText=text[lang].doctor;
+}
+
+// PAGE NAV
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+// PAYMENT
+function pay(name){
+let amt=prompt("Enter Amount");
+alert(text[lang].success+" ₹"+amt+" to "+name);
+}
+
+function checkBalance(){
+let pin=prompt(text[lang].pin);
+if(pin=="1234") alert("₹25,000");
+}
+
+// MENU TOGGLE
+function toggleMenu(){
+let d=document.getElementById("dropdown");
+d.style.display=(d.style.display=="block")?"none":"block";
+}
+
+// MENU OPTIONS
+function showLogin(){
+showPage('extraPage');
+document.getElementById("extraContent").innerHTML=`
+<div class="card">
+<h2>👤 Login Details</h2>
+<p>Name: Ram Kumar</p>
+<p>Account: XXXX1234</p>
+<p>Bank: SBI</p>
+</div>`;
+}
+
+function showSettings(){
+showPage('extraPage');
+document.getElementById("extraContent").innerHTML=`
+<div class="card">
+<h2>⚙️ Settings</h2>
+<button>🌐 Language</button>
+<button>🔍 Text Size</button>
+<button>🔊 Voice</button>
+</div>`;
+}
+
+function logout(){
+alert("Logged out");
+showPage('homePage');
+}
+
+// OTHER
+function voiceAI(){alert("Voice AI Activated");}
+function sos(){alert(text[lang].sos);}
+function youtube(){window.open("https://youtube.com");}
+
+// INIT
+updateUI();
+
+</script>
+
+</body>
+</html>
